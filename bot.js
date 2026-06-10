@@ -124,7 +124,9 @@ async function debugPage(page) {
 
 async function openBrowser() {
   const context = await chromium.launchPersistentContext("./proton-session", {
-    headless: true
+    headless: true,
+    timezoneId: "America/Sao_Paulo"
+
   });
 
   const page = await context.newPage();
@@ -335,8 +337,7 @@ async function processEmails(page, emails) {
     }
 
     if (!isRecentEmail(preview.date, 15)) {
-  console.log("Email ignorado: fora da janela de 15 minutos.");
-  processedEmails.add(emailKey);
+  console.log("Email ignorado: fora da janela de 15 minutos.", preview.date);
   continue;
 }
 
@@ -377,6 +378,8 @@ async function processEmails(page, emails) {
     await goBackToInbox(page);
 
     console.log("URL depois do clique:", page.url());
+    console.log("Data do email:", preview.date);
+    console.log("É recente?", isRecentEmail(preview.date, 15));
   }
 }
 
@@ -396,7 +399,6 @@ async function readOpenedEmailLinks(page) {
 
   return links;
 }
-
 async function checkProton(page) {
   await page.goto(PROTON_URL, {
     waitUntil: "domcontentloaded",
@@ -416,19 +418,14 @@ async function checkProton(page) {
   const emails = await readVisibleEmails(page);
 
   if (emails.length === 0) {
-  console.log("Inbox vazia.");
-  return;
-}
-
-const latestEmail = emails[0];
-
-if (!isRecentEmail(latestEmail.preview.date, 15)) {
-  console.log("Nenhum email novo nos últimos 15 minutos.");
-  return;
-}
+    console.log("Inbox vazia.");
+    return;
+  }
 
   await processEmails(page, emails);
 }
+
+
 
 function parseProtonDate(dateText = "") {
   const match = dateText.match(/(\d{1,2}):(\d{2})/);

@@ -1,36 +1,28 @@
-# Proton Sentinel - Docker Usage Guide
+Você pode colocar na documentação algo assim:
 
-## Overview
+# 1. Primeira execução (login Proton)
 
-Proton Sentinel is a lightweight Proton Mail monitoring bot built with Playwright, Docker, and Discord webhooks.
-
-The bot monitors a Proton Mail inbox, analyzes incoming emails based on custom rules and keywords, and sends alerts to Discord when important messages are detected.
-
----
-
-# 1. First Run - Proton Login
-
-Start the login environment:
+Subir ambiente de login:
 
 ```bash
 docker compose up proton-login
 ```
 
-Open the browser and navigate to:
+Abrir no navegador:
 
 ```text
 http://localhost:6080/vnc.html
 ```
 
-Log in to your Proton Mail account.
+Fazer login normalmente no Proton Mail.
 
-Once the inbox is fully loaded, stop the login container:
+Quando a inbox abrir:
 
-```text
-Ctrl + C
+```bash
+Ctrl+C
 ```
 
-The authenticated browser session will be saved in:
+A sessão ficará salva em:
 
 ```text
 ./proton-session
@@ -38,15 +30,15 @@ The authenticated browser session will be saved in:
 
 ---
 
-# 2. Start the Bot
+# 2. Iniciar o bot
 
-Run the bot in the background:
+Executar em segundo plano:
 
 ```bash
 docker compose up -d proton-alert-bot
 ```
 
-View logs:
+Verificar logs:
 
 ```bash
 docker compose logs -f proton-alert-bot
@@ -54,7 +46,7 @@ docker compose logs -f proton-alert-bot
 
 ---
 
-# 3. Stop the Bot
+# 3. Parar o bot
 
 ```bash
 docker compose stop proton-alert-bot
@@ -62,7 +54,7 @@ docker compose stop proton-alert-bot
 
 ---
 
-# 4. Restart the Bot
+# 4. Reiniciar o bot
 
 ```bash
 docker compose restart proton-alert-bot
@@ -70,15 +62,15 @@ docker compose restart proton-alert-bot
 
 ---
 
-# 5. Update Source Code
+# 5. Atualizar código do bot
 
-If only `bot.js` was modified:
+Após alterar `bot.js`:
 
 ```bash
 docker compose restart proton-alert-bot
 ```
 
-If `.env`, `package.json`, or `docker-compose.yml` was modified:
+Se alterar dependências (`package.json`):
 
 ```bash
 docker compose down
@@ -87,15 +79,13 @@ docker compose up -d proton-alert-bot
 
 ---
 
-# 6. Check Running Containers
-
-Show active containers:
+# 6. Verificar containers ativos
 
 ```bash
 docker ps
 ```
 
-Show all containers:
+Ver todos (inclusive parados):
 
 ```bash
 docker ps -a
@@ -103,15 +93,15 @@ docker ps -a
 
 ---
 
-# 7. View Logs
+# 7. Ver logs
 
-Bot logs:
+Bot:
 
 ```bash
 docker compose logs -f proton-alert-bot
 ```
 
-Login environment logs:
+Login:
 
 ```bash
 docker compose logs -f proton-login
@@ -119,17 +109,15 @@ docker compose logs -f proton-login
 
 ---
 
-# 8. Recreate the Proton Session
+# 8. Recriar sessão Proton
 
-Stop all containers:
+Parar containers:
 
 ```bash
 docker compose down
 ```
 
-Remove the saved session.
-
-Linux/macOS:
+Remover sessão salva:
 
 ```bash
 rm -rf proton-session
@@ -141,7 +129,7 @@ Windows PowerShell:
 Remove-Item .\proton-session -Recurse -Force
 ```
 
-Run the login environment again:
+Executar login novamente:
 
 ```bash
 docker compose up proton-login
@@ -149,94 +137,34 @@ docker compose up proton-login
 
 ---
 
-# 9. Update Docker Images
-
-Pull the latest images:
+# 9. Atualizar imagens Docker
 
 ```bash
 docker compose pull
 ```
 
-Recreate the containers:
+Recriar containers:
 
 ```bash
-docker compose down
-docker compose up -d proton-alert-bot
+docker compose up -d
 ```
 
 ---
 
-# 10. Automatic Startup
+# 10. Subida completa após reiniciar o PC
 
-If Docker Desktop is configured to start automatically with the operating system and the service is configured with:
-
-```yaml
-restart: unless-stopped
-```
-
-the bot will automatically restart after a system reboot.
-
-Startup sequence:
+Se o Docker Desktop estiver configurado para iniciar automaticamente:
 
 ```text
-System Boot
+Docker Desktop
 ↓
-Docker Desktop Starts
+proton-alert-bot inicia sozinho
 ↓
-Proton Sentinel Container Starts
+bot.js inicia sozinho
 ↓
-bot.js Starts
+sessão Proton carregada de ./proton-session
 ↓
-Saved Proton Session Loaded
-↓
-Monitoring Active
+monitoramento ativo
 ```
 
----
-
-# Troubleshooting
-
-### Session Expired
-
-If the logs show:
-
-```text
-Proton Mail: Sign-in
-```
-
-the saved session is no longer valid.
-
-Recreate the session by following the steps in Section 8.
-
-### Verify Bot Status
-
-```bash
-docker ps
-```
-
-### Monitor Resource Usage
-
-```bash
-docker stats
-```
-
-### Follow Live Logs
-
-```bash
-docker compose logs -f proton-alert-bot
-```
-
----
-
-# Project Structure
-
-```text
-.
-├── bot.js
-├── login.js
-├── docker-compose.yml
-├── package.json
-├── .env
-├── proton-session/ (created automitically when login)
-└── README.md
-```
+Com `restart: unless-stopped`, normalmente basta ligar o computador que o bot volta a funcionar sem intervenção manual.
