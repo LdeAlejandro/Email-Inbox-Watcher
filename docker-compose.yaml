@@ -1,0 +1,28 @@
+services:
+  proton-login:
+    image: mcr.microsoft.com/playwright:v1.60.0-noble
+    working_dir: /app
+    volumes:
+      - .:/app
+      - ./proton-session:/app/proton-session
+    env_file:
+      - .env
+    ports:
+      - "6080:6080"
+    mem_limit: 512m
+    cpus: 0.20
+    command: bash /app/start-login.sh
+    
+
+  proton-alert-bot:
+    image: mcr.microsoft.com/playwright:v1.60.0-noble
+    working_dir: /app
+    volumes:
+      - .:/app
+      - ./proton-session:/app/proton-session
+    env_file:
+      - .env
+    mem_limit: 512m
+    cpus: 0.20
+    restart: unless-stopped
+    command: sh -c "npm install && node bot.js"
